@@ -2441,6 +2441,21 @@ loadCurrencyRates();setInterval(loadCurrencyRates,6*60*60*1000);
  sectionObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['style']});
 })();
 </script>
+<style>
+
+/* Restore natural table flow: the page scrolls vertically, not each table. */
+.table-wrap{overflow:visible!important;max-height:none!important;overscroll-behavior:auto!important}
+.table-wrap.desktop-table{overflow:visible!important;max-height:none!important;scroll-behavior:auto!important}
+.schedule-wrap{overflow-x:auto!important;overflow-y:visible!important;max-height:none!important;overscroll-behavior-x:contain!important;overscroll-behavior-y:auto!important}
+.workspace-mode .table-wrap,.workspace-mode .schedule-wrap{box-shadow:none!important}
+.table-wrap.desktop-table::before{position:absolute;inset:-18%;pointer-events:none}
+@media(max-width:760px){
+  .table-wrap.desktop-table{display:block!important;overflow-x:auto!important;overflow-y:visible!important;max-height:none!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+  .table-wrap.desktop-table table,.table-wrap table{width:max-content!important;min-width:100%!important;table-layout:auto!important}
+  .table-wrap.desktop-table th,.table-wrap.desktop-table td{white-space:nowrap!important}
+  .schedule-wrap{overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+}
+</style>
 </body>
 </html>
 <style>
