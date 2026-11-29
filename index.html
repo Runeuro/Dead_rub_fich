@@ -745,7 +745,6 @@ th{backdrop-filter:blur(10px)}
 .birthday-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
 .workspace-mode .container{padding-top:28px}
 .workspace-mode .site-header .header-inner{padding-left:34px}
-.table-wrap,.schedule-wrap{transform:translate3d(0,var(--table-parallax,0px),0);transition:transform .12s ease-out;will-change:transform}
 #pixelTrail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:850}
 @media(max-width:1050px){.home-layout{grid-template-columns:minmax(0,1fr) 280px;gap:16px}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-card{min-height:150px}}
 @media(max-width:760px){
@@ -2359,16 +2358,6 @@ loadCurrencyRates();setInterval(loadCurrencyRates,6*60*60*1000);
   edge.addEventListener('pointerenter',open);side.addEventListener('pointerenter',open);side.addEventListener('pointerleave',close);edge.addEventListener('pointerleave',close);
 })();
 
-/* Subtle scroll parallax on work tables */
-(function initTableParallax(){
-  let ticking=false;
-  function update(){ticking=false;document.querySelectorAll('.workspace-mode .table-wrap,.workspace-mode .schedule-wrap').forEach(el=>{
-    const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
-    const center=(r.top+r.height/2-innerHeight/2)/innerHeight;
-    el.style.setProperty('--table-parallax',`${Math.max(-3,Math.min(3,-center*3))}px`);
-  })}
-  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update,{passive:true});
-})();
 </script>
 
 <script>
@@ -2383,37 +2372,72 @@ loadCurrencyRates();setInterval(loadCurrencyRates,6*60*60*1000);
 <style>.reveal-on-scroll{opacity:.001;transform:translateY(9px);transition:opacity .42s ease,transform .42s ease}.reveal-on-scroll.in-view{opacity:1;transform:translateY(0)}@media(max-width:760px){.reveal-on-scroll{opacity:1;transform:none;transition:none}}</style>
 
 <style>
-/* Glass cursor + magnetic/tilt micro-interactions (desktop only) */
+/* Native cursor; keep only the pixel trail. */
 @media (hover:hover) and (pointer:fine){
- body{cursor:none}
- a,button,input,select,textarea,[role=button]{cursor:none}
- #glassCursor{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border:1px solid rgba(255,255,255,.58);border-radius:50%;background:rgba(230,238,255,.12);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:0 2px 18px rgba(160,190,255,.12),inset 0 1px 0 rgba(255,255,255,.32);pointer-events:none;z-index:1200;opacity:0;transform:scale(.8);transition:width .18s,height .18s,margin .18s,background .18s,opacity .18s,transform .18s}
- #glassCursor.visible{opacity:1;transform:scale(1)}
- #glassCursor.hover{width:44px;height:44px;margin:-22px 0 0 -22px;background:rgba(244,154,69,.15);border-color:rgba(244,154,69,.72)}
- .menu-card{transform-style:preserve-3d;will-change:transform}
- .magnetic{will-change:transform;transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+  body,a,button,input,select,textarea,[role=button]{cursor:auto}
+  button{cursor:pointer}
 }
-@media (hover:none),(pointer:coarse){#glassCursor{display:none!important}}
-/* Stable table surfaces */
-.table-wrap.desktop-table{background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.008));border:1px solid var(--line-soft);border-radius:16px}
-.table-wrap.desktop-table table{background:transparent}
+/* Table depth: the surface stays still; its decorative layer moves subtly. */
+.table-wrap.desktop-table,.schedule-wrap{
+  position:relative;isolation:isolate;overflow:auto;scroll-behavior:smooth;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.008));
+  border:1px solid var(--line-soft);border-radius:16px;
+}
+.table-wrap.desktop-table::before,.schedule-wrap::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-22%;
+  background:
+    radial-gradient(circle at 18% 24%,rgba(244,154,69,.10),transparent 28%),
+    radial-gradient(circle at 82% 70%,rgba(104,150,190,.09),transparent 30%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 34px);
+  transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0);
+  transition:transform .16s ease-out;will-change:transform;
+}
+.table-wrap.desktop-table table{background:transparent;position:relative;z-index:0}
 .section{transition:opacity .22s ease,transform .22s ease}
 .section.section-enter{animation:sectionEnter .28s ease both}
 @keyframes sectionEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ .table-wrap.desktop-table,.schedule-wrap{scroll-behavior:smooth;scrollbar-width:thin}
+ .table-wrap.desktop-table::before,.schedule-wrap::before{opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){.table-wrap.desktop-table,.schedule-wrap{scroll-behavior:auto}.table-wrap.desktop-table::before,.schedule-wrap::before{transition:none}}
 </style>
 <script>
+/* Parallax follows both page scrolling and the table's own horizontal/vertical scroll. */
+(function initVisibleTableParallax(){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce)return;
+ const tables=()=>document.querySelectorAll('.workspace-mode .table-wrap,.workspace-mode .schedule-wrap');
+ let frame=0;
+ function update(){
+   frame=0;
+   const vh=innerHeight||800;
+   tables().forEach(el=>{
+     const r=el.getBoundingClientRect();
+     if(r.bottom<0||r.top>vh)return;
+     const center=(r.top+r.height/2-vh/2)/(vh/2);
+     const y=Math.max(-12,Math.min(12,-center*9));
+     const maxX=Math.max(1,el.scrollWidth-el.clientWidth);
+     const x=-(el.scrollLeft/maxX)*9;
+     el.style.setProperty('--parallax-y',y.toFixed(1)+'px');
+     el.style.setProperty('--parallax-x',x.toFixed(1)+'px');
+   });
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ addEventListener('scroll',schedule,{passive:true});
+ addEventListener('resize',schedule,{passive:true});
+ document.addEventListener('scroll',e=>{if(e.target.matches?.('.table-wrap,.schedule-wrap'))schedule()},true);
+ const observer=new MutationObserver(schedule);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']});
+ schedule();
+})();
+/* Keep the soft screen transition without changing the native cursor or button movement. */
 (function(){
- if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;
- const cursor=document.createElement('div');cursor.id='glassCursor';document.body.appendChild(cursor);
- let mx=0,my=0,cx=0,cy=0,raf=0;
- function tick(){cx+=(mx-cx)*.24;cy+=(my-cy)*.24;cursor.style.transform=`translate3d(${cx}px,${cy}px,0) scale(${cursor.classList.contains('hover')?1:0.82})`;raf=requestAnimationFrame(tick)}
- addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;cursor.classList.add('visible');if(!raf)tick()},{passive:true});
- addEventListener('pointerleave',()=>cursor.classList.remove('visible'));
- document.addEventListener('pointerover',e=>{if(e.target.closest('a,button,input,select,textarea,[role=button],.menu-card'))cursor.classList.add('hover')});
- document.addEventListener('pointerout',e=>{if(e.target.closest('a,button,input,select,textarea,[role=button],.menu-card'))cursor.classList.remove('hover')});
- const magnets=document.querySelectorAll('button,a,.menu-card,.date-card');
- magnets.forEach(el=>{el.classList.add('magnetic');el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/r.width,y=(e.clientY-r.top-r.height/2)/r.height;const k=el.classList.contains('menu-card')?7:3;el.style.transform=`translate(${x*k}px,${y*k}px)`+(el.classList.contains('menu-card')?` perspective(800px) rotateX(${-y*3}deg) rotateY(${x*3}deg)`:``)});el.addEventListener('pointerleave',()=>{el.style.transform=''})});
- const sectionObserver=new MutationObserver(()=>{document.querySelectorAll('.section[style*="display: block"]').forEach(el=>{if(!el.dataset.transitioned){el.dataset.transitioned='1';el.classList.remove('section-enter');void el.offsetWidth;el.classList.add('section-enter')}})});
+ const sectionObserver=new MutationObserver(()=>{
+  document.querySelectorAll('.section[style*="display: block"]').forEach(el=>{
+   if(!el.dataset.transitioned){el.dataset.transitioned='1';el.classList.remove('section-enter');void el.offsetWidth;el.classList.add('section-enter')}
+  });
+ });
  sectionObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['style']});
 })();
 </script>
