@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230d1015%27/%3E%3Cpath d=%27M43 42A22 22 0 0 1 22 8a23 23 0 1 0 34 29A21 21 0 0 1 43 42Z%27 fill=%27%23f4b65f%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1015">
+<title>Work</title>
+
+
+
+</head>
+<body class="home-mode">
+<div id="startupSplash" aria-hidden="true"><div class="startup-ring"></div></div>
+
+
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Переключить тему" aria-label="Переключить тему">
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  <span class="knob"></span>
+</button>
+<div class="export-control">
+  <button class="export-round" id="exportMenuToggle" onclick="toggleExportMenu()" title="Экспорт и резервная копия" aria-label="Экспорт и резервная копия">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+  </button>
+  <div class="export-menu hidden" id="exportMenu">
+    <button onclick="exportFullWorkbook()">📊 Excel — все данные</button>
+    <button onclick="exportFullJson()">🗃 JSON — резервная копия</button>
+  </div>
+</div>
+
+<div id="navEdge" aria-hidden="true"></div>
+<aside id="sideNav" class="side-nav" aria-label="Основная навигация">
+  <button class="side-brand" onclick="showHome()" aria-label="На главную"><span class="brand-symbol">D</span><span class="brand-copy"><b>DEAD_RUB</b><small>WORKSPACE</small></span></button>
+  <div class="side-caption">РАБОЧЕЕ</div>
+  <nav class="side-links">
+    <button data-nav="orders" onclick="showSection('orders')"><span class="nav-ico">▤</span><span>Заказы</span><i></i></button>
+    <button data-nav="dodelki" onclick="showSection('dodelki')"><span class="nav-ico">⌁</span><span>Доделки</span><i></i></button>
+    <button data-nav="ordered" onclick="showSection('ordered')"><span class="nav-ico">◇</span><span>Заказные позиции</span><i></i></button>
+    <div class="side-divider"></div>
+    <button data-nav="expenses" onclick="showSection('expenses')"><span class="nav-ico">₽</span><span>Расходы</span><i></i></button>
+    <a href="https://disk.yandex.ru/client/disk/%D0%92%D0%A1%D0%95%20%D0%9A%D0%9B%D0%98%D0%95%D0%9D%D0%A2%D0%AB" target="_blank" rel="noopener"><span class="nav-ico">↗</span><span>Диск</span></a>
+    <button data-nav="schedule" onclick="showSection('schedule')"><span class="nav-ico">▦</span><span>График</span><i></i></button>
+  </nav>
+  <div class="side-bottom"><span class="side-status"><i></i> База онлайн</span><button class="side-home" onclick="showHome()">⌂ <span>Главная</span></button></div>
+</aside>
+<nav class="mobile-nav" aria-label="Быстрая навигация">
+  <button data-nav="orders" onclick="showSection('orders')"><span class="mobile-nav-ico">▤</span>Заказы</button>
+  <button data-nav="dodelki" onclick="showSection('dodelki')"><span class="mobile-nav-ico">⌁</span>Доделки</button>
+  <button data-nav="ordered" onclick="showSection('ordered')"><span class="mobile-nav-ico">◇</span>Позиции</button>
+  <button data-nav="expenses" onclick="showSection('expenses')"><span class="mobile-nav-ico">₽</span>Расходы</button>
+  <button data-nav="schedule" onclick="showSection('schedule')"><span class="mobile-nav-ico">▦</span>График</button>
+</nav>
+<header id="siteHeader" class="site-header" style="display:none">
+ <div class="header-inner">
+  <button class="btn btn-icon" onclick="showHome()" title="На главную">←</button>
+  <div class="brand"><div class="brand-mark">▦</div><div><div id="pageTitle" class="brand-title">Заказы</div><div class="brand-sub">общая база · онлайн</div></div></div>
+  <div class="header-actions"><span id="globalStatus" class="status">Подключение…</span></div>
+ </div>
+</header>
+<section id="cover" class="cover">
+  <div class="home-layout">
+    <div class="home-main">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">DEAD_RUB · WORKSPACE</div>
+          <h1 id="homeGreeting">Добрый день!</h1>
+          <p class="welcome-sub">Всё важное по работе — в одном месте.</p>
+        </div>
+        <div class="welcome-orb" aria-hidden="true"><span>✦</span></div>
+      </div>
+      <div class="home-section-label"><span>Рабочие разделы</span><span class="label-line"></span></div>
+      <div class="menu-grid">
+        <button class="menu-card" data-nav="orders" onclick="showSection('orders')"><div class="menu-icon">▤</div><div class="menu-title">Заказы</div><div class="menu-note">Проекты и статусы</div><span class="card-arrow">↗</span></button>
+        <button class="menu-card" data-nav="dodelki" onclick="showSection('dodelki')"><div class="menu-icon">⌁</div><div class="menu-title">Доделки</div><div class="menu-note">Задачи к завершению</div><span class="card-arrow">↗</span></button>
+        <button class="menu-card" data-nav="ordered" onclick="showSection('ordered')"><div class="menu-icon">◇</div><div class="menu-title">Заказные позиции</div><div class="menu-note">Комплектация заказов</div><span class="card-arrow">↗</span></button>
+        <button class="menu-card menu-card-wide" data-nav="expenses" onclick="showSection('expenses')"><div class="menu-icon">₽</div><div class="menu-title">Расходы</div><div class="menu-note">Баланс и история операций</div><span class="card-arrow">↗</span></button>
+        <a class="menu-card menu-card-wide" href="https://disk.yandex.ru/client/disk/%D0%92%D0%A1%D0%95%20%D0%9A%D0%9B%D0%98%D0%95%D0%9D%D0%A2%D0%AB" target="_blank" rel="noopener noreferrer"><div class="menu-icon">↗</div><div class="menu-title">Диск</div><div class="menu-note">Файлы и документы</div><span class="card-arrow">↗</span></a>
+        <button class="menu-card menu-card-wide" data-nav="schedule" onclick="showSection('schedule')"><div class="menu-icon">▦</div><div class="menu-title">График</div><div class="menu-note">Монтажи и загрузка команды</div><span class="card-arrow">↗</span></button>
+      </div>
+      <div class="home-tomorrow home-tomorrow-redesign">
+        <div class="home-tomorrow-head"><span>Завтра · план работ</span><button class="text-link" onclick="showSection('schedule')">Открыть график ↗</button></div>
+        <div id="homeTomorrowList" class="home-tomorrow-list"><div class="home-tomorrow-empty">Загружаем расписание…</div></div>
+      </div>
+    </div>
+    <aside class="home-rail">
+      <button class="date-card" id="homeDateWidget" onclick="openBirthdayPanel()" aria-label="Открыть дни рождения">
+        <span class="date-card-kicker">СЕЙЧАС</span><strong class="date-card-time" id="homeClock">--:--</strong><span class="date-card-date" id="homeDate">Загружаем дату…</span><span class="date-card-foot">Дни рождения <b>↗</b></span>
+      </button>
+      <div class="currency-card">
+        <div class="widget-heading"><span>Курсы валют</span><span class="live-dot">●</span></div>
+        <div class="currency-caption">ЦБ РФ · за 1 единицу</div>
+        <div id="currencyRates" class="currency-list"><div class="currency-loading">Загружаем курсы…</div></div>
+        <div class="currency-footer"><span id="currencyUpdated">Официальный курс</span><a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Источник ↗</a></div>
+      </div>
+      <button class="mini-note calculator-launcher" type="button" onclick="openCalculator()" aria-label="Открыть калькулятор"><span class="mini-note-icon">⌗</span><div><b>Калькулятор</b><span>Быстрые расчёты · открыть окно</span></div><span class="calc-launch-arrow">↗</span></button>
+    </aside>
+  </div>
+</section>
+
+<main class="container">
+<section id="orders" class="section">
+ <div class="section-head"><div><h2 class="section-title">📋 Заказы</h2><div class="section-sub">Общая онлайн-таблица · изменения сохраняются для всех</div></div><div class="section-actions"><button class="btn btn-primary" onclick="addPeriod()">＋ Период</button><button class="btn" onclick="toggleArchivePanel()">🗄 Архив</button></div></div>
+ <div class="search"><input id="orderSearch" placeholder="Поиск по адресу, номеру заказа или изделию…" oninput="renderOrders()"><button class="btn" onclick="clearSearch('orderSearch',renderOrders)">Сбросить</button></div>
+ <div id="archivePanel"></div>
+ <div id="ordersApp"></div>
+</section>
+
+<section id="dodelki" class="section">
+ <div class="section-head"><div><h2 class="section-title">🔧 Доделки</h2><div class="section-sub">В работе — сверху · выполненные — в отдельной таблице снизу</div></div><div class="section-actions"><button class="btn btn-primary" onclick="addDodelka()">＋ Строка</button></div></div>
+ <div class="search"><input id="dodelkiSearch" placeholder="Поиск по номеру, адресу, описанию или монтажнику…" oninput="renderDodelki()"><button class="btn" onclick="clearSearch('dodelkiSearch',renderDodelki)">Сбросить</button></div>
+ <div class="card"><div class="section-titlebar">В работе</div><div id="dodelkiDesktop" class="table-wrap desktop-table"></div><div id="dodelkiMobile" class="mobile-list"></div></div>
+ <div class="done-block" id="dodelkiDoneBlock">
+   <button class="done-toggle" onclick="toggleDone('dodelkiDoneBlock')">
+     <span class="chevron">›</span>
+     <span>Выполнено · <span id="dodelkiDoneCount">0</span></span>
+   </button>
+   <div class="done-body">
+     <div class="card"><div id="dodelkiDoneDesktop" class="table-wrap desktop-table"></div><div id="dodelkiDoneMobile" class="mobile-list"></div></div>
+   </div>
+ </div>
+</section>
+
+<section id="ordered" class="section">
+ <div class="section-head"><div><h2 class="section-title">📦 Заказные позиции</h2><div class="section-sub">Две галочки = готово · готовые — в отдельной таблице снизу</div></div><div class="section-actions"><button class="btn" onclick="reconcileOrderedDuplicates()">↻ Свериться</button><button class="btn btn-primary" onclick="addOrdered()">＋ Строка</button></div></div>
+ <div class="search"><input id="orderedSearch" placeholder="Поиск по номеру или тексту…" oninput="renderOrdered()"><button class="btn" onclick="clearSearch('orderedSearch',renderOrdered)">Сбросить</button></div>
+ <div class="card"><div class="section-titlebar">В работе</div><div id="orderedDesktop" class="table-wrap desktop-table"></div><div id="orderedMobile" class="mobile-list"></div></div>
+ <div class="done-block" id="orderedDoneBlock">
+   <button class="done-toggle" onclick="toggleDone('orderedDoneBlock')">
+     <span class="chevron">›</span>
+     <span>Готово · <span id="orderedDoneCount">0</span></span>
+   </button>
+   <div class="done-body">
+     <div class="card"><div id="orderedDoneDesktop" class="table-wrap desktop-table"></div><div id="orderedDoneMobile" class="mobile-list"></div></div>
+   </div>
+ </div>
+</section>
+
+<section id="schedule" class="section">
+ <div class="section-head"><div><h2 class="section-title">🗓️ График</h2><div class="section-sub">7 монтажников · фиксированный список · просто вписывайте, что делает каждый в каждый день</div></div></div>
+
+ <div class="schedule-pool">
+   <div class="schedule-pool-head">Доступные заказы и доделки</div>
+   <div class="schedule-pool-body">
+     <div class="schedule-pool-section">
+       <div class="schedule-pool-title">🟩 Монтаж — из заказов <span class="count" id="scheduleMountingCount">0</span></div>
+       <div id="scheduleMounting" class="schedule-pool-list"></div>
+     </div>
+     <div class="schedule-pool-section">
+       <div class="schedule-pool-title">🟫 Доделки <span class="count" id="scheduleDodelkiCount">0</span></div>
+       <div id="scheduleDodelki" class="schedule-pool-list"></div>
+     </div>
+   </div>
+ </div>
+
+ <div class="card schedule-notes-card">
+   <div class="section-titlebar">📝 Заметки на полях</div>
+   <textarea id="scheduleNotes" class="schedule-notes-input" placeholder="Оставьте здесь заметки, важные детали или напоминания…" oninput="setScheduleNotes(this.value)"></textarea>
+   <div class="schedule-notes-status" id="scheduleNotesStatus">Сохраняется автоматически</div>
+ </div>
+ <div class="card"><div class="section-titlebar">Расписание монтажников</div><div class="schedule-wrap" style="overflow-x:auto"><div id="scheduleBoard" class="schedule-board"></div></div></div>
+ <div class="schedule-hint">Заполняйте ячейки вручную — время, номер заказа, комментарий. Всё сохраняется автоматически. Заказы, номер которых встречается в графике, выделяются серым.</div>
+ <div class="schedule-actions"><button class="btn" onclick="exportScheduleWorkbook()">⬇ Скачать график (Excel)</button><button class="btn btn-danger" onclick="clearSchedule()">Очистить</button></div>
+</section>
+
+<section id="dashboard" class="section">
+ <div class="section-head">
+   <div>
+     <h2 class="section-title">📊 Эксп. Dash</h2>
+     <div class="section-sub">Статистика, анализ и выводы · автообновление раз в 30 секунд</div>
+   </div>
+   <div class="section-actions">
+     <button class="btn" onclick="renderDashboard()">↻ Пересчитать</button>
+   </div>
+ </div>
+
+ <div class="kpi-grid" id="kpiGrid"></div>
+
+ <div class="charts-grid">
+   <div class="chart-card">
+     <h3><span class="dot"></span>Заказы по статусам</h3>
+     <div class="chart-wrap"><canvas id="chartOrdersStatus"></canvas></div>
+     <div class="chart-hint">Сколько заказов в каком состоянии прямо сейчас.</div>
+   </div>
+
+   <div class="chart-card">
+     <h3><span class="dot"></span>Загрузка монтажников</h3>
+     <div class="chart-wrap"><canvas id="chartWorkers"></canvas></div>
+     <div class="chart-hint">Сколько активных заказов и доделок назначено на каждого монтажника.</div>
+   </div>
+
+   <div class="chart-card">
+     <h3><span class="dot"></span>Прогресс по материалам</h3>
+     <div class="chart-wrap"><canvas id="chartMaterials"></canvas></div>
+     <div class="chart-hint">Процент заказов, у которых отмечены ЛДСП, фурнитура, фасады и готовность к сборке.</div>
+   </div>
+ </div>
+
+ <div class="dashboard-note">
+   <b>Как читать:</b> «В работе» — заказы без галочки «готово». «Готово» — с галочкой. «Средний срок» считается по разнице между
+   <b>created_at</b> и <b>updated_at</b> для готовых заказов.
+ </div>
+</section>
+
+<section id="reminders" class="section">
+  <div class="section-head">
+    <div><h2 class="section-title">🔔 Напоминания</h2><div class="section-sub">События и дни рождения · ближайшие 5 дней и полный список</div></div>
+  </div>
+  <div class="card" style="padding:14px">
+    <div class="reminder-form">
+      <div><label>Тип</label><select id="reminderType"><option value="event">Событие</option><option value="birthday">ДР</option></select></div>
+      <div class="reminder-desc"><label>Описание / имя</label><input id="reminderDescription" placeholder="Например: день рождения Анны"></div>
+      <div><label>Дата</label><input id="reminderDate" type="date"></div>
+      <button class="btn btn-primary reminder-add" onclick="addReminder()">＋ Добавить</button>
+    </div>
+    <div class="section-titlebar">Ближайшие 5 дней</div>
+    <div id="reminderUpcoming" class="reminder-list"></div>
+  </div>
+  <div class="card" style="margin-top:14px;overflow:hidden">
+    <div class="section-titlebar">Все напоминания</div>
+    <div class="table-wrap">
+      <table class="reminder-table">
+        <thead><tr><th>Дата</th><th>Описание</th><th>Тип</th><th>Осталось</th><th></th></tr></thead>
+        <tbody id="reminderAllBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="todo" class="section">
+  <div class="section-head"><div><h2 class="section-title">📝 Дела</h2><div class="section-sub">Короткие заметки: что сделать, купить или не забыть</div></div></div>
+  <div class="card" style="padding:14px">
+    <form class="todo-form" onsubmit="addTodo(event)"><input id="todoInput" placeholder="Например: купить скобы, забрать футболку…" maxlength="240" autocomplete="off"><button class="btn btn-primary" type="submit">＋ Добавить</button></form>
+    <div id="todoList" class="todo-list"></div>
+  </div>
+</section>
+
+<section id="expenses" class="section">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">💰 Расходы</h2>
+      <div class="section-sub">Баланс автоматически учитывает добавленные расходы. Внесённые расходы сохраняются в истории.</div>
+    </div>
+  </div>
+
+  <div class="expense-block">
+    <div class="expense-top">
+      <div class="expense-balance">
+        <label>Баланс</label>
+        <input id="expenseBalance" type="text" inputmode="decimal" placeholder="0,00" readonly aria-label="Текущий баланс">
+        <button class="btn btn-sm balance-deposit" onclick="openBalanceDeposit()">＋ Внести на баланс</button>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="section-titlebar" style="display:flex;justify-content:space-between;align-items:center">
+        <span>Текущие расходы</span>
+        <button class="btn btn-sm" onclick="addExpenseRow()">＋ Строка</button>
+      </div>
+      <div class="table-wrap">
+        <table class="ordered-table">
+          <colgroup><col style="width:140px"><col><col style="width:160px"><col style="width:36px"></colgroup>
+          <thead><tr><th>Дата</th><th>Описание</th><th>Сумма</th><th></th></tr></thead>
+          <tbody id="expenseRowsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+  </div>
+
+  <div class="expense-history" id="expenseHistory">
+    <div class="history-title">История</div>
+    <div id="expenseHistoryList"></div>
+  </div>
+</section>
+</main>
+
+<div id="floatingCalculator" class="floating-calculator hidden" aria-label="Мини-калькулятор">
+  <div class="calc-header" id="calcDragHandle">
+    <div class="calc-title"><span class="calc-mark">⌗</span><span>Калькулятор</span></div>
+    <button class="calc-close" type="button" onclick="closeCalculator()" aria-label="Закрыть калькулятор">×</button>
+  </div>
+  <div class="calc-screen">
+    <div id="calcExpression" class="calc-expression">&nbsp;</div>
+    <output id="calcDisplay" class="calc-display" aria-live="polite">0</output>
+  </div>
+  <div class="calc-keys">
+    <button class="calc-key calc-function" data-calc="clear">AC</button><button class="calc-key calc-function" data-calc="sign">±</button><button class="calc-key calc-function" data-calc="percent">%</button><button class="calc-key calc-operator" data-calc="operator" data-value="÷">÷</button>
+    <button class="calc-key" data-calc="digit" data-value="7">7</button><button class="calc-key" data-calc="digit" data-value="8">8</button><button class="calc-key" data-calc="digit" data-value="9">9</button><button class="calc-key calc-operator" data-calc="operator" data-value="×">×</button>
+    <button class="calc-key" data-calc="digit" data-value="4">4</button><button class="calc-key" data-calc="digit" data-value="5">5</button><button class="calc-key" data-calc="digit" data-value="6">6</button><button class="calc-key calc-operator" data-calc="operator" data-value="−">−</button>
+    <button class="calc-key" data-calc="digit" data-value="1">1</button><button class="calc-key" data-calc="digit" data-value="2">2</button><button class="calc-key" data-calc="digit" data-value="3">3</button><button class="calc-key calc-operator" data-calc="operator" data-value="+">+</button>
+    <button class="calc-key calc-zero" data-calc="digit" data-value="0">0</button><button class="calc-key" data-calc="decimal">,</button><button class="calc-key calc-equals" data-calc="equals">=</button>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<div id="balanceModal" class="balance-modal-backdrop hidden" onclick="if(event.target===this)closeBalanceDeposit()">
+  <div class="balance-modal">
+    <h3>Внести на баланс</h3>
+    <input id="balanceDepositAmount" type="text" inputmode="decimal" placeholder="Сумма, например 22,33" onkeydown="if(event.key==='Enter')confirmBalanceDeposit()">
+    <div class="balance-modal-actions">
+      <button class="btn" onclick="closeBalanceDeposit()">Отмена</button>
+      <button class="btn btn-primary" onclick="confirmBalanceDeposit()">Внести</button>
+    </div>
+  </div>
+</div>
+<div id="quickAddModal" class="balance-modal-backdrop hidden" onclick="if(event.target===this)closeQuickAdd()"><div class="balance-modal quick-modal"><h3>＋ Быстро добавить</h3><div class="quick-actions"><button class="btn" onclick="quickAdd('order')">📋 Заказ</button><button class="btn" onclick="quickAdd('dodelka')">🔧 Доделка</button><button class="btn" onclick="quickAdd('todo')">📝 Дело / To-do</button><button class="btn" onclick="quickAdd('expense')">💰 Расход</button></div><div class="balance-modal-actions"><button class="btn" onclick="closeQuickAdd()">Закрыть</button></div></div></div>
+<div id="globalSearchModal" class="balance-modal-backdrop hidden" onclick="if(event.target===this)closeGlobalSearch()">
+  <div class="balance-modal global-search-modal">
+    <h3>Поиск по всей базе</h3>
+    <input id="globalSearchInput" type="search" placeholder="Номер, имя, фамилия, адрес или любое слово…" oninput="runGlobalSearch()">
+    <div id="globalSearchResults" class="global-search-results"><div class="empty">Введите запрос для поиска</div></div>
+    <div class="balance-modal-actions"><button class="btn" onclick="closeGlobalSearch()">Закрыть</button></div>
+  </div>
+</div>
+<div id="birthdayModal" class="balance-modal-backdrop hidden" onclick="if(event.target===this)closeBirthdayPanel()">
+  <div class="balance-modal birthday-modal">
+    <div class="birthday-modal-head"><div><div class="eyebrow">КАЛЕНДАРЬ СОБЫТИЙ</div><h3>Дни рождения</h3></div><div class="birthday-head-actions"><button class="birthday-add-btn" onclick="openBirthdayEditor()" title="Добавить день рождения">＋</button><button class="modal-close" onclick="closeBirthdayPanel()">×</button></div></div>
+    <div id="birthdayEditor" class="birthday-editor hidden"><input id="birthdayEditName" type="text" placeholder="Имя человека"><input id="birthdayEditDate" type="date"><div class="birthday-editor-actions"><button class="btn btn-primary" onclick="saveBirthdayEntry()">Сохранить</button><button class="btn" onclick="closeBirthdayEditor()">Отмена</button></div></div>
+    <div id="birthdayList" class="birthday-list"></div>
+    <div class="balance-modal-actions"><button class="btn" onclick="closeBirthdayPanel()">Закрыть</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+
+
+
+
+
+
+
+<script src="app.js" defer></script>
+</body>
+</html>
+
