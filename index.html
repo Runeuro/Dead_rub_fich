@@ -1,185 +1,164 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f4">
-  <title>Rubanok — Панель управления</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead_rub — Read-only</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101311;--panel:#181e1a;--panel2:#202821;--line:#303b33;--text:#edf2ed;--muted:#9aa79d;--accent:#b5d1a5;--accent2:#dce9d5;--danger:#e6a39a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#29372b 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2);color:var(--text)}button:hover{border-color:#6e886e}button.primary{background:var(--accent);color:#152016;border-color:var(--accent);font-weight:700}button:disabled{opacity:.5;cursor:wait}
+.wrap{max-width:1280px;margin:auto;padding:28px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:var(--accent);color:#152016;display:grid;place-items:center;font-weight:900;font-size:19px}.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}.brand h1{font-size:20px;margin:1px 0 0}.status{color:var(--accent);font-size:12px;border:1px solid #405341;border-radius:99px;padding:5px 10px}
+.login{max-width:420px;margin:9vh auto;background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:22px;box-shadow:0 24px 80px #0005}.login h2{margin:0 0 6px;font-size:25px}.login p{color:var(--muted);margin:0 0 22px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:13px;color:var(--muted)}input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#101511;color:var(--text);outline:none}input:focus{border-color:var(--accent)}.login button{width:100%;margin-top:8px}.hint{font-size:12px;color:var(--muted);margin-top:15px}.error{color:var(--danger);font-size:13px;min-height:20px;margin-top:12px}
+#app{display:none}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar p{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.stat .k{font-size:12px;color:var(--muted)}.stat .v{font-size:27px;font-weight:700;letter-spacing:-.04em;margin-top:6px}.stat .sub{font-size:12px;color:var(--muted);margin-top:2px}.section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}.section h3{margin:0 0 13px;font-size:16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button.active{background:var(--accent);color:#152016;border-color:var(--accent);font-weight:700}.tablehead{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.tablehead input{max-width:340px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;max-width:360px;overflow-wrap:anywhere}th{position:sticky;top:0;background:#222b24;color:var(--accent2);font-weight:600}tr:last-child td{border-bottom:0}td{color:#d8e0d9}.empty{padding:28px;text-align:center;color:var(--muted)}.foot{color:var(--muted);font-size:12px;margin-top:18px}.pill{display:inline-block;border:1px solid var(--line);padding:3px 8px;border-radius:99px;color:var(--accent2);font-size:11px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:18px 13px 40px}}@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.stat .v{font-size:23px}.login{margin:5vh 12px;padding:22px}.top{align-items:flex-start}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="Rubanok — главная">
-        <span class="brand-mark">R</span>
-        <span><strong>rubanok</strong><small>WORKSPACE</small></span>
-      </a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="mark">D</div><div><div class="eyebrow">Отдельная панель просмотра</div><h1>Dead_rub</h1></div></div>
+    <span class="status">READ ONLY</span>
+  </header>
 
-      <div class="nav-group">
-        <p class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</p>
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span>Главная</button>
-        <button class="nav-item" data-view="orders"><span class="nav-icon">▤</span>Заказы <span class="nav-count">24</span></button>
-        <button class="nav-item" data-view="dodelki"><span class="nav-icon">⌁</span>Доделки <span class="nav-count warning">7</span></button>
-        <button class="nav-item" data-view="positions"><span class="nav-icon">▦</span>Заказные позиции</button>
-        <button class="nav-item" data-view="schedule"><span class="nav-icon">▦</span>Расписание</button>
-      </div>
+  <section class="login" id="login">
+    <div class="eyebrow">Безопасный вход</div>
+    <h2>Войти в панель</h2>
+    <p>Используй отдельную учётную запись Supabase Auth.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" value="rm.neuro@list.ru" required></div>
+      <div class="field"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="primary" id="loginBtn" type="submit">Войти</button>
+    </form>
+    <div class="error" id="loginError"></div>
+    <div class="hint">Панель не содержит функций добавления, изменения или удаления данных.</div>
+  </section>
 
-      <div class="nav-group">
-        <p class="nav-caption">УПРАВЛЕНИЕ</p>
-        <button class="nav-item" data-view="finance"><span class="nav-icon">₽</span>Финансы</button>
-        <button class="nav-item" data-view="reminders"><span class="nav-icon">◷</span>Напоминания</button>
-      </div>
-
-      <div class="nav-group">
-        <p class="nav-caption">СИСТЕМА</p>
-        <button class="nav-item" data-view="backup"><span class="nav-icon">⇩</span>Данные и экспорт</button>
-        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Настройки</button>
-      </div>
-
-      <div class="sidebar-bottom">
-        <div class="connection"><span class="status-dot"></span><span>Демо-режим</span><span class="connection-tag">LOCAL</span></div>
-        <div class="profile">
-          <div class="avatar">А</div>
-          <div><strong>Администратор</strong><small>Полный доступ</small></div>
-          <button class="icon-button" aria-label="Профиль">···</button>
-        </div>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <button class="mobile-menu icon-button" id="menuToggle" aria-label="Открыть меню">☰</button>
-        <div class="breadcrumbs"><span>Рабочее пространство</span><b>/</b><strong id="crumbCurrent">Главная</strong></div>
-        <div class="top-actions">
-          <button class="search-trigger" id="globalSearchOpen"><span>⌕</span><span>Поиск по системе...</span><kbd>Ctrl K</kbd></button>
-          <button class="icon-button notification-button" id="notificationsButton" aria-label="Уведомления">♧<i></i></button>
-          <div class="top-avatar">А</div>
-        </div>
-      </header>
-
-      <div class="content">
-        <section class="view active" id="view-overview">
-          <div class="page-heading">
-            <div><p class="eyebrow" id="todayLabel">ЧЕТВЕРГ, 25 ДЕКАБРЯ</p><h1>Доброе утро<span class="heading-period">.</span></h1><p class="page-subtitle">Вот что происходит в мастерской сегодня.</p></div>
-            <button class="button button-primary" id="newOrderButton"><span>＋</span> Новый заказ</button>
-          </div>
-
-          <div class="metric-grid">
-            <article class="metric-card"><div class="metric-top"><span>Активные заказы</span><span class="metric-icon blue">▤</span></div><div class="metric-value">24</div><div class="metric-foot"><span class="trend positive">↗ 3</span><span>за последние 7 дней</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Доделки</span><span class="metric-icon amber">⌁</span></div><div class="metric-value">7</div><div class="metric-foot"><span class="trend negative">2 просрочены</span><span>требуют внимания</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Заказные позиции</span><span class="metric-icon violet">▦</span></div><div class="metric-value">12</div><div class="metric-foot"><span class="trend neutral">4 ожидают</span><span>поставки</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>Расходы за месяц</span><span class="metric-icon green">₽</span></div><div class="metric-value">84 500 <small>₽</small></div><div class="metric-foot"><span class="trend positive">↘ 8%</span><span>к прошлому месяцу</span></div></article>
-          </div>
-
-          <div class="dashboard-grid">
-            <article class="panel chart-panel">
-              <div class="panel-heading"><div><h2>Динамика заказов</h2><p>Количество заказов за период</p></div><select id="chartPeriod" class="select-compact"><option value="week">7 дней</option><option value="month" selected>Месяц</option><option value="quarter">Квартал</option></select></div>
-              <div class="chart-summary"><strong id="chartTotal">38</strong><span>заказов</span><span class="chart-change">↗ 12% к прошлому периоду</span></div>
-              <div class="chart" id="ordersChart" aria-label="График динамики заказов">
-                <div class="chart-y"><span>16</span><span>12</span><span>8</span><span>4</span><span>0</span></div>
-                <div class="chart-plot">
-                  <div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div>
-                  <div class="bars" id="chartBars"></div>
-                  <div class="chart-x" id="chartLabels"></div>
-                </div>
-              </div>
-            </article>
-
-            <article class="panel attention-panel">
-              <div class="panel-heading"><div><h2>Требует внимания</h2><p>Задачи, которые нельзя пропустить</p></div><span class="attention-count">3</span></div>
-              <button class="attention-item" data-view-link="dodelki"><span class="attention-symbol red">!</span><span class="attention-copy"><strong>2 просроченные доделки</strong><small>Проверьте сроки выполнения</small></span><span class="arrow">›</span></button>
-              <button class="attention-item" data-view-link="finance"><span class="attention-symbol orange">₽</span><span class="attention-copy"><strong>3 расхода в черновиках</strong><small>Ожидают подтверждения</small></span><span class="arrow">›</span></button>
-              <button class="attention-item" data-view-link="positions"><span class="attention-symbol blue">↗</span><span class="attention-copy"><strong>4 позиции ожидают</strong><small>Проверьте сроки поставки</small></span><span class="arrow">›</span></button>
-            </article>
-          </div>
-
-          <div class="panel recent-panel">
-            <div class="panel-heading"><div><h2>Последние заказы</h2><p>Недавно добавленные и обновлённые</p></div><button class="text-button" data-view-link="orders">Все заказы <span>→</span></button></div>
-            <div class="table-wrap"><table><thead><tr><th>ЗАКАЗ</th><th>ДАТА</th><th>ТИП РАБОТЫ</th><th>СТАТУС</th><th class="align-right">СУММА</th><th></th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div>
-          </div>
-        </section>
-
-        <section class="view" id="view-orders">
-          <div class="page-heading"><div><p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p><h1>Заказы</h1><p class="page-subtitle">Все заказы в одном месте.</p></div><button class="button button-primary" id="ordersNewButton">＋ Новый заказ</button></div>
-          <div class="panel list-panel">
-            <div class="list-toolbar"><div class="search-field"><span>⌕</span><input id="ordersSearch" placeholder="Поиск по номеру или названию..." /></div><select id="ordersStatus" class="filter-select"><option value="">Все статусы</option><option>В работе</option><option>Ожидает</option><option>Завершён</option></select><button class="button button-secondary" id="clearOrdersFilters">Сбросить</button></div>
-            <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="selectAllOrders" aria-label="Выбрать все"></th><th class="sortable" data-sort="id">ЗАКАЗ ↕</th><th class="sortable" data-sort="date">ДАТА ↕</th><th>ТИП РАБОТЫ</th><th>СТАТУС</th><th class="align-right sortable" data-sort="amount">СУММА ↕</th><th></th></tr></thead><tbody id="ordersTableBody"></tbody></table></div>
-            <div class="table-footer"><span id="ordersCount">Показано 6 из 24</span><div class="pagination"><button disabled>‹</button><button class="page-current">1</button><button>2</button><button>3</button><button>…</button><button>4</button><button>›</button></div></div>
-            <div class="bulk-bar hidden" id="bulkBar"><span id="selectedCount">Выбрано: 0</span><button id="bulkComplete">Завершить выбранные</button><button id="bulkDelete">Удалить</button></div>
-          </div>
-        </section>
-
-        <section class="view" id="view-dodelki">
-          <div class="page-heading"><div><p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p><h1>Доделки</h1><p class="page-subtitle">Незавершённые работы и задачи по заказам.</p></div><button class="button button-primary" id="newTaskButton">＋ Добавить доделку</button></div>
-          <div class="metric-grid compact-metrics"><article class="metric-card"><div class="metric-top"><span>Всего открыто</span></div><div class="metric-value">7</div></article><article class="metric-card"><div class="metric-top"><span>Просрочено</span></div><div class="metric-value red-text">2</div></article><article class="metric-card"><div class="metric-top"><span>На этой неделе</span></div><div class="metric-value">4</div></article></div>
-          <div class="panel list-panel"><div class="list-toolbar"><div class="search-field"><span>⌕</span><input id="tasksSearch" placeholder="Поиск по доделкам..." /></div><select class="filter-select" id="tasksFilter"><option value="">Все открытые</option><option value="Просрочено">Просроченные</option><option value="Сегодня">На сегодня</option></select></div><div class="task-list" id="tasksList"></div></div>
-        </section>
-
-        <section class="view" id="view-positions">
-          <div class="page-heading"><div><p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p><h1>Заказные позиции</h1><p class="page-subtitle">Контроль отдельных позиций и поставок.</p></div><button class="button button-primary" id="newPositionButton">＋ Добавить позицию</button></div>
-          <div class="panel list-panel"><div class="list-toolbar"><div class="search-field"><span>⌕</span><input id="positionsSearch" placeholder="Поиск по позициям..." /></div><select class="filter-select"><option>Все состояния</option><option>Ожидает</option><option>Заказано</option><option>Получено</option></select></div><div class="table-wrap"><table><thead><tr><th>ПОЗИЦИЯ</th><th>ЗАКАЗ</th><th>ПОСТАВЩИК</th><th>СТАТУС</th><th>ОЖИДАЕМАЯ ДАТА</th></tr></thead><tbody id="positionsBody"></tbody></table></div></div>
-        </section>
-
-        <section class="view" id="view-schedule">
-          <div class="page-heading"><div><p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p><h1>Расписание</h1><p class="page-subtitle">Планирование работ по дням.</p></div><button class="button button-secondary" id="todaySchedule">Сегодня</button></div>
-          <div class="panel schedule-panel"><div class="schedule-head"><button class="icon-button" id="prevWeek">‹</button><strong id="weekLabel">22 — 28 декабря 2026</strong><button class="icon-button" id="nextWeek">›</button></div><div class="week-grid" id="weekGrid"></div></div>
-        </section>
-
-        <section class="view" id="view-finance">
-          <div class="page-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h1>Финансы</h1><p class="page-subtitle">Расходы и движение средств.</p></div><button class="button button-primary" id="newExpenseButton">＋ Добавить расход</button></div>
-          <div class="metric-grid"><article class="metric-card"><div class="metric-top"><span>Расходы за месяц</span></div><div class="metric-value">84 500 <small>₽</small></div><div class="metric-foot"><span class="trend positive">↘ 8%</span><span>к прошлому месяцу</span></div></article><article class="metric-card"><div class="metric-top"><span>Подтверждено</span></div><div class="metric-value">78 200 <small>₽</small></div></article><article class="metric-card"><div class="metric-top"><span>Черновики</span></div><div class="metric-value">6 300 <small>₽</small></div><div class="metric-foot"><span class="trend negative">3 записи</span><span>нужна проверка</span></div></article></div>
-          <div class="panel list-panel"><div class="list-toolbar"><div class="search-field"><span>⌕</span><input id="expensesSearch" placeholder="Поиск по описанию или номеру..." /></div><select class="filter-select"><option>Декабрь 2026</option><option>Ноябрь 2026</option></select></div><div class="table-wrap"><table><thead><tr><th>ОПИСАНИЕ</th><th>ДАТА</th><th>КАТЕГОРИЯ</th><th>СТАТУС</th><th class="align-right">СУММА</th></tr></thead><tbody id="expensesBody"></tbody></table></div></div>
-        </section>
-
-        <section class="view" id="view-reminders">
-          <div class="page-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h1>Напоминания</h1><p class="page-subtitle">События и сроки, которые важно не пропустить.</p></div><button class="button button-primary" id="newReminderButton">＋ Новое напоминание</button></div>
-          <div class="panel empty-state"><div class="empty-icon">◷</div><h2>Всё под контролем</h2><p>Здесь будут собраны напоминания о сроках, встречах и важных событиях.</p></div>
-        </section>
-
-        <section class="view" id="view-backup">
-          <div class="page-heading"><div><p class="eyebrow">СИСТЕМА</p><h1>Данные и экспорт</h1><p class="page-subtitle">Выгрузка рабочих данных и резервные копии.</p></div></div>
-          <div class="backup-grid"><article class="panel backup-card"><div class="backup-icon green">▦</div><h2>Экспорт в Excel</h2><p>Таблицы заказов, доделок, заказных позиций и расходов. Подходит для просмотра и анализа.</p><button class="button button-primary" id="exportCsv">Скачать Excel-совместимый CSV</button></article><article class="panel backup-card"><div class="backup-icon blue">{ }</div><h2>Резервная копия JSON</h2><p>Демонстрационный снимок данных приложения в формате JSON.</p><button class="button button-secondary" id="exportJson">Скачать JSON</button></article></div>
-          <div class="panel info-panel"><div class="info-symbol">i</div><div><strong>Важно о демо-режиме</strong><p>Эта сборка использует демонстрационные данные в браузере. Экспорт показывает структуру файлов, но не подключается к Supabase и не изменяет настоящую базу.</p></div></div>
-        </section>
-
-        <section class="view" id="view-settings">
-          <div class="page-heading"><div><p class="eyebrow">СИСТЕМА</p><h1>Настройки</h1><p class="page-subtitle">Параметры интерфейса и приложения.</p></div></div>
-          <div class="panel settings-list"><div class="setting-row"><div><strong>Тема интерфейса</strong><small>Светлая тема для рабочего пространства</small></div><span class="setting-value">Светлая</span></div><div class="setting-row"><div><strong>Часовой пояс</strong><small>Используется для отображения дат и времени</small></div><span class="setting-value">Локальное время</span></div><div class="setting-row"><div><strong>Состояние подключения</strong><small>В этой версии используется локальный режим</small></div><span class="status-pill"><i></i> Демо-режим</span></div></div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <nav class="mobile-nav">
-    <button class="active" data-view="overview"><span>◫</span>Главная</button>
-    <button data-view="orders"><span>▤</span>Заказы</button>
-    <button data-view="dodelki"><span>⌁</span>Доделки</button>
-    <button data-view="finance"><span>₽</span>Финансы</button>
-    <button id="mobileMore"><span>···</span>Ещё</button>
-  </nav>
-
-  <div class="modal-backdrop hidden" id="modalBackdrop">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-heading"><div><p class="eyebrow">НОВАЯ ЗАПИСЬ</p><h2 id="modalTitle">Новый заказ</h2></div><button class="icon-button" id="closeModal" aria-label="Закрыть">×</button></div>
-      <form id="recordForm">
-        <label for="recordName">Название <span>*</span></label><input id="recordName" required maxlength="80" placeholder="Например, шкаф в прихожую">
-        <div class="form-row"><div><label for="recordDate">Дата</label><input id="recordDate" type="date"></div><div><label for="recordStatus">Статус</label><select id="recordStatus"><option>В работе</option><option>Ожидает</option><option>Завершён</option></select></div></div>
-        <label for="recordAmount">Сумма, ₽</label><input id="recordAmount" type="number" min="0" step="1" placeholder="0">
-        <label for="recordNote">Комментарий</label><textarea id="recordNote" rows="3" placeholder="Дополнительная информация..."></textarea>
-        <p class="form-hint">Поля проверяются перед сохранением. Изменения останутся в этой демо-сессии.</p>
-        <div class="modal-actions"><button type="button" class="button button-secondary" id="cancelModal">Отмена</button><button type="submit" class="button button-primary">Сохранить</button></div>
-      </form>
+  <main id="app">
+    <div class="toolbar">
+      <p id="welcome">Подключено к базе данных</p>
+      <div class="actions"><button id="refreshBtn">↻ Обновить</button><button id="logoutBtn">Выйти</button></div>
     </div>
-  </div>
+    <div id="dashboard">
+      <div class="eyebrow">Состояние базы</div>
+      <div class="grid" id="stats"></div>
+      <div class="section"><h3>Финансы</h3><div class="grid" id="finance"></div></div>
+      <div class="section"><h3>Заказные позиции и статусы</h3><div id="statusBreakdown" class="pill">Загрузка…</div></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="active" data-resource="orders">Заказы</button>
+      <button data-resource="dodelki">Доделки</button>
+      <button data-resource="ordered_positions">Заказные позиции</button>
+      <button data-resource="expenses">Расходы</button>
+      <button data-resource="simple_orders">Простые заказы</button>
+      <button data-resource="reminders">Напоминания</button>
+      <button data-resource="periods">Периоды</button>
+    </div>
+    <section class="section" id="dataSection">
+      <div class="tablehead"><div><h3 id="tableTitle">Заказы</h3><div class="eyebrow" id="tableMeta">До 200 записей</div></div><input id="search" type="search" placeholder="Поиск по всем полям…"></div>
+      <div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Выбери раздел или обнови данные</td></tr></tbody></table></div>
+    </section>
+    <div class="foot">Данные загружаются через Edge Function dead-rub-readonly с пользовательской сессией. Запросы только GET. Последнее обновление: <span id="updated">—</span></div>
+  </main>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = "https://xeueknrdngciphkwddfu.supabase.co";
+  const PUBLISHABLE_KEY = "sb_publishable_r-nKoe46FVG9AKyMDCQFJg_hTL6uws4";
+  const FUNCTION_URL = SUPABASE_URL + "/functions/v1/dead-rub-readonly";
+  const client = window.supabase.createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const $ = id => document.getElementById(id);
+  const names = {orders:"Заказы",dodelki:"Доделки",ordered_positions:"Заказные позиции",expenses:"Расходы",simple_orders:"Простые заказы",reminders:"Напоминания",periods:"Периоды"};
+  let activeResource = "orders", currentRows = [];
 
-  <div class="search-overlay hidden" id="searchOverlay">
-    <div class="search-dialog"><div class="search-dialog-input"><span>⌕</span><input id="globalSearchInput" placeholder="Искать заказы, доделки, расходы..." autocomplete="off"><kbd>ESC</kbd></div><div class="search-results" id="globalSearchResults"><p class="search-empty">Начните вводить запрос для поиска по демо-данным.</p></div><div class="search-hint"><span>Поиск по всей системе</span><span>Данные демонстрационные</span></div></div>
-  </div>
-
-  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
-  <script src="app.js"></script>
+  const fmt = n => new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(Number(n)||0);
+  const dateFmt = s => { const d = new Date(s); return isNaN(d) ? String(s ?? "") : d.toLocaleString("ru-RU"); };
+  function showApp(session) {
+    $("login").style.display = "none"; $("app").style.display = "block";
+    $("welcome").textContent = "Вход выполнен: " + (session.user.email || "пользователь");
+  }
+  function showLogin() { $("app").style.display = "none"; $("login").style.display = "block"; }
+  async function api(resource="dashboard") {
+    const {data:{session}} = await client.auth.getSession();
+    if (!session) throw new Error("Сессия истекла. Войди снова.");
+    const url = new URL(FUNCTION_URL);
+    url.searchParams.set("resource",resource);
+    if (resource !== "dashboard") url.searchParams.set("limit","200");
+    const res = await fetch(url, {method:"GET",headers:{
+      "apikey":PUBLISHABLE_KEY,
+      "Authorization":"Bearer "+session.access_token,
+      "Accept":"application/json"
+    }});
+    const body = await res.json().catch(()=>({error:"Некорректный ответ сервера"}));
+    if (!res.ok) throw new Error(body.error || "Ошибка запроса ("+res.status+")");
+    return body;
+  }
+  function stat(label,value,sub="") { return `<div class="stat"><div class="k">${label}</div><div class="v">${fmt(value)}</div><div class="sub">${sub}</div></div>`; }
+  async function loadDashboard() {
+    const d = await api("dashboard"), c=d.counts||{}, f=d.finance||{};
+    $("stats").innerHTML =
+      stat("Всего заказов",c.orders,`${fmt(c.orders_ready)} готовы`) +
+      stat("Готовы к сборке",c.orders_assembly_ready) +
+      stat("Доделки",c.dodelki,`${fmt(c.dodelki_completed)} завершены`) +
+      stat("Заказные позиции",c.ordered_positions,`${fmt(c.positions_ordered)} заказаны`) +
+      stat("В мастерской",c.positions_in_workshop) +
+      stat("Расходы · записей",c.expenses) +
+      stat("Простые заказы",c.simple_orders) +
+      stat("Напоминания",c.reminders);
+    $("finance").innerHTML = stat("Расходы",f.expenses_total,"Сумма поля total") + stat("Поступления",f.income_total,"Сумма поля income");
+    const statuses = d.simple_orders_by_status || {};
+    const entries = Object.entries(statuses);
+    $("statusBreakdown").innerHTML = entries.length ? entries.map(([k,v])=>`<span class="pill">${esc(k)}: ${fmt(v)}</span>`).join("　") : "Нет данных о статусах";
+    $("updated").textContent = dateFmt(d.generated_at);
+  }
+  function esc(v) { return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function cell(v) {
+    if (v === null || v === undefined) return "—";
+    if (typeof v === "object") return esc(JSON.stringify(v));
+    if (typeof v === "boolean") return v ? "Да" : "Нет";
+    return esc(v);
+  }
+  function renderRows(rows) {
+    currentRows = rows || [];
+    const filtered = currentRows.filter(row => JSON.stringify(row).toLowerCase().includes($("search").value.trim().toLowerCase()));
+    if (!filtered.length) { $("thead").innerHTML=""; $("tbody").innerHTML=`<tr><td class="empty">${currentRows.length?"Ничего не найдено":"Нет доступных записей"}</td></tr>`; return; }
+    const cols = [...new Set(filtered.flatMap(r=>Object.keys(r)))];
+    $("thead").innerHTML = "<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";
+    $("tbody").innerHTML = filtered.map(row=>"<tr>"+cols.map(c=>`<td>${cell(row[c])}</td>`).join("")+"</tr>").join("");
+    $("tableMeta").textContent = `${filtered.length} из ${currentRows.length} записей · только просмотр`;
+  }
+  async function loadResource(resource) {
+    activeResource=resource; $("tableTitle").textContent=names[resource]||resource;
+    $("tableMeta").textContent="Загрузка…"; $("tbody").innerHTML='<tr><td class="empty">Загрузка…</td></tr>';
+    const d=await api(resource); renderRows(d.data||[]); $("updated").textContent=new Date().toLocaleString("ru-RU");
+  }
+  async function refresh() {
+    $("refreshBtn").disabled=true;
+    try { await loadDashboard(); await loadResource(activeResource); }
+    catch(e) { if (/Сессия истекла|Unauthorized/i.test(e.message)) { await client.auth.signOut(); showLogin(); } else alert(e.message); }
+    finally { $("refreshBtn").disabled=false; }
+  }
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault(); $("loginError").textContent=""; $("loginBtn").disabled=true; $("loginBtn").textContent="Входим…";
+    const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if(error) $("loginError").textContent=error.message;
+    else { $("password").value=""; showApp(data.session); await refresh(); }
+    $("loginBtn").disabled=false; $("loginBtn").textContent="Войти";
+  });
+  $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
+  $("refreshBtn").addEventListener("click",refresh);
+  $("search").addEventListener("input",()=>renderRows(currentRows));
+  $("tabs").addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-resource]"); if(!b)return;
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));
+    try { await loadResource(b.dataset.resource); } catch(err) { $("tbody").innerHTML=`<tr><td class="empty">${esc(err.message)}</td></tr>`; }
+  });
+  client.auth.getSession().then(async({data:{session}})=>{if(session){showApp(session);await refresh();}});
+  client.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
+})();
+</script>
 </body>
 </html>
