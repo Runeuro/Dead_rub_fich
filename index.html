@@ -32,7 +32,7 @@
 
 <div id="navEdge" aria-hidden="true"></div>
 <aside id="sideNav" class="side-nav" aria-label="Основная навигация">
-  <button class="side-brand" onclick="showHome()" aria-label="На главную"><span class="brand-symbol">D</span><span class="brand-copy"><b>DEAD_RUB</b><small>WORKSPACE</small></span></button>
+  <button class="side-brand" onclick="showHome()" aria-label="На главную"><span class="brand-symbol">✦</span><span class="brand-copy"><b>WORKSPACE</b><small>РАБОЧЕЕ ПРОСТРАНСТВО</small></span></button>
   <div class="side-caption">РАБОЧЕЕ</div>
   <nav class="side-links">
     <button data-nav="orders" onclick="showSection('orders')"><span class="nav-ico">▤</span><span>Заказы</span><i></i></button>
@@ -43,6 +43,12 @@
     <a href="https://disk.yandex.ru/client/disk/%D0%92%D0%A1%D0%95%20%D0%9A%D0%9B%D0%98%D0%95%D0%9D%D0%A2%D0%AB" target="_blank" rel="noopener"><span class="nav-ico">↗</span><span>Диск</span></a>
     <button data-nav="schedule" onclick="showSection('schedule')"><span class="nav-ico">▦</span><span>График</span><i></i></button>
   </nav>
+  <div class="side-tools">
+    <button class="side-tool" type="button" onclick="openCalculator()"><span>⌗</span>Калькулятор</button>
+    <a class="side-tool" href="https://runeuro.github.io/Manager_DR/" target="_blank" rel="noopener"><span>◈</span>Помощь менеджеру ↗</a>
+    <a class="side-tool" href="https://runeuro.github.io/Quotesbook/" target="_blank" rel="noopener"><span>❝</span>Цитатник ↗</a>
+    <button class="side-tool" type="button" onclick="openWorkspaceChat()"><span>☷</span>Чат</button>
+  </div>
   <div class="side-bottom"><span class="side-status"><i></i> База онлайн</span><button class="side-home" onclick="showHome()">⌂ <span>Главная</span></button></div>
 </aside>
 <nav class="mobile-nav" aria-label="Быстрая навигация">
@@ -94,7 +100,11 @@
         <div id="currencyRates" class="currency-list"><div class="currency-loading">Загружаем курсы…</div></div>
         <div class="currency-footer"><span id="currencyUpdated">Официальный курс</span><a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Источник ↗</a></div>
       </div>
-      <button class="mini-note calculator-launcher" type="button" onclick="openCalculator()" aria-label="Открыть калькулятор"><span class="mini-note-icon">⌗</span><div><b>Калькулятор</b><span>Быстрые расчёты · открыть окно</span></div><span class="calc-launch-arrow">↗</span></button>
+      <div class="home-partner-links" aria-label="Полезные сайты">
+        <a href="https://idk-tomsk.ru/" target="_blank" rel="noopener" title="ИДК">ИДК <span>↗</span></a>
+        <a href="https://tomplit.ru/" target="_blank" rel="noopener" title="Томплит">Томплит <span>↗</span></a>
+        <a href="https://europeanfittings.ru/" target="_blank" rel="noopener" title="ЕФ">ЕФ <span>↗</span></a>
+      </div>
     </aside>
   </div>
 </section>
@@ -278,6 +288,18 @@
 </section>
 </main>
 
+<section id="workspaceChat" class="floating-chat hidden" aria-label="Анонимный чат">
+  <header class="chat-header" id="chatDragHandle">
+    <div><span class="chat-mark">☷</span><div><b>Общий чат</b><small>Анонимно · последние 300 сообщений</small></div></div>
+    <button type="button" class="calc-close" onclick="closeWorkspaceChat()" aria-label="Закрыть чат">×</button>
+  </header>
+  <div id="chatMessages" class="chat-messages"><div class="chat-empty">Загружаем сообщения…</div></div>
+  <form id="chatForm" class="chat-compose">
+    <input id="chatMessageInput" maxlength="1000" autocomplete="off" placeholder="Написать сообщение…" aria-label="Текст сообщения">
+    <button type="submit" aria-label="Отправить">➤</button>
+  </form>
+  <div class="chat-footnote">Без имён и профилей. Сообщения старше последних 300 автоматически удаляются.</div>
+</section>
 <div id="floatingCalculator" class="floating-calculator hidden" aria-label="Мини-калькулятор">
   <div class="calc-header" id="calcDragHandle">
     <div class="calc-title"><span class="calc-mark">⌗</span><span>Калькулятор</span></div>

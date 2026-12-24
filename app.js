@@ -1279,29 +1279,6 @@ loadCurrencyRates();setInterval(loadCurrencyRates,6*60*60*1000);
 })();
 
 
-/* === INTERACTIVE GRID: subtle reveal and soft cursor depression === */
-(function initInteractiveGrid(){
-  if(matchMedia('(pointer:coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let raf=0, x=innerWidth*.5, y=innerHeight*.45, active=false;
-  const root=document.documentElement;
-  function paint(){
-    raf=0;
-    root.style.setProperty('--grid-x',x+'px');
-    root.style.setProperty('--grid-y',y+'px');
-    root.style.setProperty('--grid-opacity',active?'1':'0');
-  }
-  addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch')return;
-    x=e.clientX;y=e.clientY;active=true;
-    if(!raf)raf=requestAnimationFrame(paint);
-  },{passive:true});
-  addEventListener('pointerleave',()=>{active=false;if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
-  addEventListener('blur',()=>{active=false;if(!raf)raf=requestAnimationFrame(paint)});
-  paint();
-})();
-
-
-
 /* === FLOATING CALCULATOR === */
 let calcValue='0',calcStored=null,calcOperator=null,calcWaiting=false,calcExpression='';
 function calcFormat(value){
@@ -1392,3 +1369,83 @@ function calcAction(action,value){
   },{passive:true});
 })();
 
+
+
+/* === ANONYMOUS SHARED WORKSPACE CHAT ===
+   Public anonymous room; database trigger retains only the newest 300 messages. */
+const CHAT_ENDPOINT=URL+'/rest/v1/workspace_chat';
+let chatPollTimer=null,chatLastMessageId=0,chatLoading=false;
+function openWorkspaceChat(){
+  const panel=document.getElementById('workspaceChat');if(!panel)return;
+  panel.classList.remove('hidden');requestAnimationFrame(()=>panel.classList.add('chat-open'));
+  loadWorkspaceChat(true);
+  if(chatPollTimer)clearInterval(chatPollTimer);
+  chatPollTimer=setInterval(()=>{if(!panel.classList.contains('hidden'))loadWorkspaceChat(false)},7000);
+  setTimeout(()=>document.getElementById('chatMessageInput')?.focus(),100);
+}
+function closeWorkspaceChat(){
+  const panel=document.getElementById('workspaceChat');if(!panel)return;
+  panel.classList.remove('chat-open');
+  setTimeout(()=>panel.classList.add('hidden'),190);
+  if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null}
+}
+function escapeChatText(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderWorkspaceChat(rows){
+  const box=document.getElementById('chatMessages');if(!box)return;
+  const wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<70;
+  if(!rows.length){box.innerHTML='<div class="chat-empty">Пока сообщений нет. Начни разговор 👋</div>';return}
+  box.innerHTML=rows.map(row=>{
+    const d=new Date(row.created_at);
+    const stamp=Number.isNaN(d.getTime())?'':d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<article class="chat-message"><p>${escapeChatText(row.message)}</p><time>${stamp}</time></article>`;
+  }).join('');
+  if(wasBottom)box.scrollTop=box.scrollHeight;
+}
+async function loadWorkspaceChat(initial=false){
+  if(chatLoading)return;chatLoading=true;
+  try{
+    const response=await fetch(CHAT_ENDPOINT+'?select=id,message,created_at&order=id.desc&limit=300',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const rows=await response.json();rows.reverse();
+    chatLastMessageId=rows.length?rows[rows.length-1].id:0;
+    renderWorkspaceChat(rows);
+  }catch(error){
+    const box=document.getElementById('chatMessages');
+    if(box&&initial)box.innerHTML='<div class="chat-empty">Не удалось подключиться к чату. Проверьте соединение.</div>';
+    console.warn('Workspace chat:',error);
+  }finally{chatLoading=false}
+}
+async function sendWorkspaceChatMessage(event){
+  event.preventDefault();
+  const input=document.getElementById('chatMessageInput');if(!input)return;
+  const message=input.value.trim();if(!message)return;
+  const button=document.querySelector('#chatForm button');if(button)button.disabled=true;
+  try{
+    const response=await fetch(CHAT_ENDPOINT,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({message})});
+    if(!response.ok){const detail=await response.text();throw new Error(detail||'HTTP '+response.status)}
+    input.value='';await loadWorkspaceChat(true);
+  }catch(error){showToast?.('Не удалось отправить сообщение');console.warn('Workspace chat send:',error)}
+  finally{if(button)button.disabled=false;input.focus()}
+}
+(function initWorkspaceChat(){
+  const form=document.getElementById('chatForm'),panel=document.getElementById('workspaceChat'),handle=document.getElementById('chatDragHandle');
+  if(form)form.addEventListener('submit',sendWorkspaceChatMessage);
+  if(!panel||!handle)return;
+  let drag=null;
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    const r=panel.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto';panel.style.bottom='auto';
+    handle.setPointerCapture?.(e.pointerId);e.preventDefault();
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,e.clientX-drag.dx));
+    const top=Math.max(8,Math.min(innerHeight-panel.offsetHeight-8,e.clientY-drag.dy));
+    panel.style.left=left+'px';panel.style.top=top+'px';
+  });
+  const end=()=>{drag=null};handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))closeWorkspaceChat()});
+})();
